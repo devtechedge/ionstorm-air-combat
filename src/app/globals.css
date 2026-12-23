@@ -1506,6 +1506,39 @@ a {
   text-transform: uppercase;
 }
 
+.rotate__card {
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rotate__icon {
+  color: var(--cyan);
+  margin-bottom: 14px;
+  animation: rotate-nudge 2.8s ease-in-out infinite;
+}
+
+.rotate__text {
+  margin-top: 10px;
+  max-width: 36ch;
+}
+
+@keyframes rotate-nudge {
+  0%,
+  18% {
+    transform: rotate(0deg);
+  }
+  46%,
+  72% {
+    transform: rotate(90deg);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
 .settings {
   display: flex;
   flex-direction: column;
@@ -1693,6 +1726,18 @@ a {
   .op__num {
     font-size: 34px;
   }
+
+  .game__mission b {
+    font-size: 11px;
+  }
+
+  .game__mission span {
+    display: block;
+    max-width: min(32vw, 300px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1762,6 +1807,77 @@ a {
 
   .game__mission b {
     font-size: 11px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .title__inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 18px;
+    align-items: center;
+    padding: calc(10px + var(--safe-t)) calc(22px + var(--safe-r)) 10px calc(22px + var(--safe-l));
+  }
+
+  .title__ship {
+    order: 0;
+    height: 74vh;
+    max-height: 300px;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .title__ship svg {
+    max-height: none;
+  }
+
+  .title__ship-label {
+    display: flex;
+    bottom: 2%;
+    font-size: 7px;
+    letter-spacing: 0.14em;
+  }
+
+  .title__mark {
+    margin-bottom: 8px;
+    font-size: 8px;
+    letter-spacing: 0.24em;
+  }
+
+  .title__h1 {
+    font-size: clamp(44px, 8.4vw, 78px);
+  }
+
+  .title__h2 {
+    margin-top: 2px;
+    font-size: 15px;
+    gap: 10px;
+    letter-spacing: 0.46em;
+  }
+
+  .title__tag {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .title__actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .title__actions .btn {
+    padding: 10px 18px;
+    font-size: 11px;
+  }
+
+  .title__meta {
+    display: none;
+  }
+
+  .title__foot {
+    padding: 7px calc(22px + var(--safe-r)) calc(7px + var(--safe-b)) calc(22px + var(--safe-l));
+    font-size: 8px;
+    letter-spacing: 0.12em;
   }
 }
 

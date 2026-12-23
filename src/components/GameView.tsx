@@ -90,11 +90,13 @@ export default function GameView() {
   const [camera, setCamera] = useState<CameraMode>("cockpit");
   const [snap, setSnap] = useState<HudSnap>(EMPTY_SNAP);
   const [touchUi, setTouchUi] = useState(false);
+  const [portraitLock, setPortraitLock] = useState(false);
 
   const toastId = useRef(0);
   const toastTimers = useRef<number[]>([]);
   const flashTimer = useRef<number | null>(null);
   const pauseSettingsRef = useRef(false);
+  const portraitRef = useRef(false);
 
   useEffect(() => {
     pauseSettingsRef.current = pauseSettings;
@@ -104,9 +106,28 @@ export default function GameView() {
     setTouchUi(detectTouchUi());
   }, []);
 
+  // The cockpit and thumb zones are laid out for a wide view, so on touch
+  // devices held upright we pause under a rotate prompt until they turn.
+  useEffect(() => {
+    if (!touchUi) {
+      portraitRef.current = false;
+      setPortraitLock(false);
+      return;
+    }
+    const mq = window.matchMedia("(orientation: portrait)");
+    const update = () => {
+      portraitRef.current = mq.matches;
+      setPortraitLock(mq.matches);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [touchUi]);
+
   /* ----------------------- pause hotkey (stable callback) ----------------------- */
 
   const handlePauseRequest = useCallback(() => {
+    if (portraitRef.current) return;
     if (pauseSettingsRef.current) {
       setPauseSettings(false);
       return;
@@ -199,9 +220,9 @@ export default function GameView() {
   /* ----------------------------------- sync ----------------------------------- */
 
   useEffect(() => {
-    gameRef.current?.setPaused(paused);
-    if (paused) setPauseSettings(false);
-  }, [paused]);
+    gameRef.current?.setPaused(paused || portraitLock);
+    if (paused || portraitLock) setPauseSettings(false);
+  }, [paused, portraitLock]);
 
   useEffect(() => {
     gameRef.current?.applySettings(settings);
@@ -317,7 +338,36 @@ export default function GameView() {
         </div>
       )}
 
-      {paused && !error && (
+      {portraitLock && !error && (
+        <div
+          className="overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Rotate device"
+          data-testid="rotate-hint"
+        >
+          <div className="panel panel--cut overlay__card rotate__card">
+            <div className="rotate__icon" aria-hidden="true">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="21" y="8" width="22" height="38" rx="4" />
+                <circle cx="32" cy="40" r="1.6" fill="currentColor" stroke="none" />
+                <path d="M10 34a23 23 0 0 1 6-15" strokeLinecap="round" />
+                <path d="M8 22l8 2-2 8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M54 30a23 23 0 0 1-6 15" strokeLinecap="round" />
+                <path d="M56 42l-8-2 2-8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="eyebrow eyebrow--amber">VX-9 flight deck</div>
+            <h2 className="overlay__title">Rotate to landscape</h2>
+            <p className="brief__body rotate__text">
+              The cockpit and thumb controls need a wide canopy. Turn your device
+              sideways to continue the sortie.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {paused && !error && !portraitLock && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Sortie paused" data-testid="pause-overlay">
           <div className="panel panel--cut overlay__card">
             {pauseSettings ? (
