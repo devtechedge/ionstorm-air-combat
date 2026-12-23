@@ -290,7 +290,7 @@ export class CombatSystem {
     return n;
   }
 
-  stepProjectiles(dt: number, targets: readonly CombatTarget[], reductionFor?: (t: CombatTarget) => number): void {
+  stepProjectiles(dt: number, targets: readonly CombatTarget[], reductionFor?: (t: CombatTarget, fromDir: Vector3) => number): void {
     const pool = this.projectiles;
     for (let i = 0; i < PROJECTILE_POOL; i++) {
       const p = pool[i];
@@ -319,7 +319,7 @@ export class CombatSystem {
 
         const res = applyDamage(target, p.damage, {
           shieldMul: p.shieldMul,
-          reduction: reductionFor?.(target) ?? 0,
+          reduction: reductionFor?.(target, p.vel) ?? 0,
         });
         this.events.onHit?.({
           target,
@@ -345,16 +345,17 @@ export class CombatSystem {
     targets: readonly CombatTarget[],
     at: Vector3,
     factor: number,
-    reductionFor?: (t: CombatTarget) => number,
+    reductionFor?: (t: CombatTarget, fromDir: Vector3) => number,
   ): void {
     if (p.splash <= 0) return;
+    const dir = (p as Missile).dir ?? (p as Projectile).vel;
     for (const target of targets) {
       if (!target.alive || target.team === p.team) continue;
       const d = at.distanceTo(target.pos);
       if (d > p.splashRadius + target.radius) continue;
       const falloff = 1 - clamp((d - target.radius) / p.splashRadius, 0, 0.85);
       const res = applyDamage(target, p.splash * factor * falloff, {
-        reduction: reductionFor?.(target) ?? 0,
+        reduction: reductionFor?.(target, dir) ?? 0,
       });
       if (res.damage > 0 || res.shieldDamage > 0) {
         this.events.onHit?.({
@@ -374,7 +375,7 @@ export class CombatSystem {
   stepMissiles(
     dt: number,
     targets: readonly CombatTarget[],
-    reductionFor?: (t: CombatTarget) => number,
+    reductionFor?: (t: CombatTarget, fromDir: Vector3) => number,
   ): void {
     this.targetMap.clear();
     for (const t of targets) this.targetMap.set(t.id, t);
@@ -494,10 +495,10 @@ export class CombatSystem {
   private detonate(
     m: Missile,
     target: CombatTarget,
-    reductionFor?: (t: CombatTarget) => number,
+    reductionFor?: (t: CombatTarget, fromDir: Vector3) => number,
     targets?: readonly CombatTarget[],
   ): void {
-    const res = applyDamage(target, m.damage, { reduction: reductionFor?.(target) ?? 0 });
+    const res = applyDamage(target, m.damage, { reduction: reductionFor?.(target, m.dir) ?? 0 });
     this.events.onHit?.({
       target,
       damage: res.damage,
@@ -514,7 +515,7 @@ export class CombatSystem {
         const d = m.pos.distanceTo(t.pos);
         if (d > m.splashRadius + t.radius) continue;
         const falloff = 1 - clamp((d - t.radius) / m.splashRadius, 0, 0.85);
-        const sr = applyDamage(t, m.splash * falloff, { reduction: reductionFor?.(t) ?? 0 });
+        const sr = applyDamage(t, m.splash * falloff, { reduction: reductionFor?.(t, m.dir) ?? 0 });
         if (sr.damage > 0 || sr.shieldDamage > 0) {
           this.events.onHit?.({
             target: t,
