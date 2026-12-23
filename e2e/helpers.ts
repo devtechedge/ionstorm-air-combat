@@ -4,7 +4,9 @@ export const PROFILE_KEY = "ionstorm.profile";
 
 export async function openTitle(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".title")).toBeVisible();
+  // The app shell is loaded dynamically; after a WebGL-heavy test the main
+  // thread can still be busy under SwiftShader, so allow more than the default.
+  await expect(page.locator(".title")).toBeVisible({ timeout: 60_000 });
 }
 
 export async function openCampaign(page: Page): Promise<void> {
