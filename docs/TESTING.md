@@ -9,7 +9,7 @@ IONSTORM: SKYFRONT is verified at three layers: a Node unit suite for the determ
 | `npm run typecheck` | `tsc --noEmit` across `src/`, `e2e/` and `playwright.config.ts` |
 | `npm test` | Vitest: 6 files, 54 tests, no browser needed |
 | `npm run build` | Production Next.js build (also typechecks the app) |
-| `npm run e2e` | Playwright: 4 projects, 18 specs (23 executed, the rest skip per project) |
+| `npm run e2e` | Playwright: 4 projects, 18 specs (22 executed, the rest skip per project) |
 | `npm run e2e -- --project=desktop` | One project at a time |
 | `npm run e2e -- -g "rotate prompt"` | One test by title |
 | `E2E_BASE_URL=https://ionstorm-air-combat.vercel.app npm run e2e` | Run against a live deployment instead of starting a local server |
@@ -24,7 +24,7 @@ The unit tests import the simulation modules directly; none of them need a DOM o
 | --- | --- |
 | `flightModel.test.ts` | Trim toward 1 g, banked-lift turning, stall, VNE, G cap, control authority |
 | `combat.test.ts` | Damage funnel, shield multipliers, Aegis absorption, swept hits, lock tracking, flares |
-| `ai.test.ts` | Enemy state transitions and archetype behaviour |
+| `enemyAI.test.ts` | Enemy state transitions and archetype behaviour |
 | `director.test.ts` | Wave triggers, objective updates and mission completion |
 | `profile.test.ts` | v1–v3 migration, field sanitisation, unlocks, scoring and ranks |
 | `simulation.test.ts` | Deterministic fixed-step scenarios and event emission |
@@ -36,7 +36,7 @@ The unit tests import the simulation modules directly; none of them need a DOM o
 | Project | Viewport | Specs that run |
 | --- | --- | --- |
 | `desktop` | 1440×900, DPR 1 | `shell`, `sortie`, `pwa`, `seo` (11 tests) |
-| `mobile-landscape` | 844×390, DPR 2, touch | `touch-landscape`, `touch-hud` (5 tests) |
+| `mobile-landscape` | 844×390, DPR 2, touch | `touch-landscape`, `touch-hud` (4 tests) |
 | `mobile-compact` | 667×375, DPR 2, touch | `touch-landscape`, `touch-hud` (5 tests) |
 | `mobile-portrait` | 390×844, DPR 2, touch | `touch-portrait` (2 tests) |
 
@@ -57,7 +57,7 @@ Headless Chromium renders WebGL2 on the CPU. A single frame can take seconds, an
 - Flight tests seed a `performance`-quality profile through `fastGraphics(page)` in `e2e/helpers.ts`.
 - Launch buttons are clicked via `element.click()` inside `page.evaluate`, then the test waits for the `.loading` overlay to detach.
 
-Timeouts are generous (240 s per test, 45 s per action). The whole suite takes several minutes on a CPU-only machine and under a minute on a GPU-backed runner.
+Timeouts are generous (240 s per test, 45 s per action, 60 s for the title shell to boot). The whole suite takes several minutes on a CPU-only machine and under a minute on a GPU-backed runner.
 
 ### Service worker in tests
 
