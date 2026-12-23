@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an improvement to flight, combat, HUD or the campaign.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the gap or friction you ran into.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should happen instead? Mention the screens, systems or missions involved.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Flight model
+        - Weapons and combat
+        - Enemy AI and missions
+        - HUD and cockpit
+        - Touch controls and mobile
+        - Progression and hangar
+        - Audio
+        - Performance and PWA
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Any other approaches or workarounds you thought about.
