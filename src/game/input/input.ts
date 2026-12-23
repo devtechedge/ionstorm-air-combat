@@ -19,6 +19,8 @@ export interface InputFrame {
   throttleAxis: number;
   /** One-frame throttle trim from the mouse wheel / gamepad d-pad. */
   throttleStep: number;
+  /** Absolute throttle 0..1 from the on-screen touch lever, if engaged. */
+  throttleTouch?: number | null;
   afterburner: boolean;
   cannon: boolean;
   missile: boolean;
