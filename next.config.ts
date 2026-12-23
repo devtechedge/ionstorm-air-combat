@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   poweredByHeader: false,
-  output: process.env.VERCEL ? undefined : "standalone",
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   experimental: {
     optimizePackageImports: ["three"],
   },
