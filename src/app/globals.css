@@ -283,6 +283,72 @@ a {
 }
 
 /* ==========================================================================
+   NOT FOUND
+   ========================================================================== */
+
+.nf {
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + var(--safe-t)) calc(20px + var(--safe-r)) calc(24px + var(--safe-b))
+    calc(20px + var(--safe-l));
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 80% 0%, rgba(255, 176, 88, 0.16), transparent 55%),
+    radial-gradient(80% 70% at 10% 100%, rgba(22, 74, 130, 0.45), transparent 60%),
+    var(--bg);
+}
+
+.nf__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(108, 196, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 196, 255, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 45%, black, transparent 78%);
+  opacity: 0.7;
+}
+
+.nf__card {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 34px 32px 30px;
+  background: var(--panel-solid);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.nf__code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+
+.nf__title {
+  margin: 14px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 46px);
+  line-height: 0.98;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nf__copy {
+  margin-bottom: 24px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.nf a.btn {
+  text-decoration: none;
+}
+
+/* ==========================================================================
    TITLE SCREEN
    ========================================================================== */
 
