@@ -336,6 +336,32 @@ export class Game {
     this.input.queueTarget();
   }
 
+  /** Lightweight readout for the on-screen touch button cluster. */
+  touchSnapshot(): {
+    missiles: number;
+    flares: number;
+    flareCd: number;
+    ionCharge: number;
+    ionCd: number;
+    burstCd: number;
+    burstActive: number;
+    overheated: boolean;
+    abLocked: boolean;
+  } {
+    const p = this.sim.player;
+    return {
+      missiles: p.missiles,
+      flares: p.flares,
+      flareCd: p.flareCd,
+      ionCharge: clamp01(p.ionCharge),
+      ionCd: p.ionCd,
+      burstCd: p.burstCd,
+      burstActive: p.burstActive,
+      overheated: p.overheated,
+      abLocked: p.abLocked,
+    };
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
