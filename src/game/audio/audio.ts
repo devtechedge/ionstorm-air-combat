@@ -39,7 +39,7 @@ export class GameAudio {
   /** Must be called from a user gesture. Safe to call repeatedly. */
   init(): void {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") void this.ctx.resume();
+      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
       return;
     }
     try {
@@ -431,19 +431,33 @@ export class GameAudio {
 
   togglePause(paused: boolean): void {
     this.beep(paused ? 420 : 640, 0.09, 0.06, "triangle");
-    if (this.ctx) {
-      if (paused) void this.ctx.suspend();
-      else void this.ctx.resume();
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === "closed") return;
+    // suspend()/resume() reject if the context closes mid-transition (for
+    // example when the sortie is aborted right after resuming), so swallow
+    // those rejections rather than letting them surface as unhandled errors.
+    if (paused) {
+      if (ctx.state === "running") void ctx.suspend().catch(() => undefined);
+    } else if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => undefined);
     }
   }
 
   dispose(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
     try {
       this.stopMusic();
-      if (this.ctx && this.ctx.state !== "closed") void this.ctx.close();
     } catch {
       /* ignore */
     }
+    // Drop the reference before closing so no pending tick or event callback
+    // can touch a context that is in the middle of shutting down.
     this.ctx = null;
+    try {
+      if (ctx.state !== "closed") void ctx.close().catch(() => undefined);
+    } catch {
+      /* ignore */
+    }
   }
 }
