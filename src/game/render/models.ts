@@ -732,23 +732,41 @@ export interface CockpitVisual {
 }
 
 /**
- * The first-person office: glare shield, three MFD screens, side consoles,
- * canopy bow, stick and throttle. Modelled in aircraft-local coordinates
- * (forward = -Z) so the camera can simply follow the airframe.
+ * The first-person office: a three-piece dash with two live MFDs, console
+ * brow lights, canopy bow, side rails and a faint HUD combiner. Modelled in
+ * aircraft-local coordinates (forward = -Z, up = +Y) so the camera can simply
+ * follow the airframe. Laid out against a 74° vertical FOV at 16:10; the
+ * runtime scales the group in X with the viewport aspect so the MFDs stay in
+ * the lower corners on wide phones, 16:9 desktops and 4:3 tablets alike.
  */
 export function buildCockpit(): CockpitVisual {
   const group = new THREE.Group();
-  const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
-  const mat = (params: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => {
-    const m = new THREE.MeshStandardMaterial(params);
-    disposables.push(m);
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [];
+  const texs: THREE.Texture[] = [];
+
+  // Self-lit cockpit tones: the canopy frame and dash read as painted steel
+  // against bright sky instead of a black silhouette, and they ignore scene
+  // fog so the cockpit always frames the view.
+  const basic = (color: number, extra: Partial<THREE.MeshBasicMaterialParameters> = {}) => {
+    const m = new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false, ...extra });
+    mats.push(m);
     return m;
   };
-  const shell = mat({ color: 0x0d1218, roughness: 0.72, metalness: 0.35 });
-  const trim = mat({ color: 0x1a222c, roughness: 0.55, metalness: 0.5 });
-  const soft = mat({ color: 0x05080c, roughness: 0.95, metalness: 0.05 });
-  const cyanGlow = mat({ color: 0x061018, emissive: 0x56e7ff, emissiveIntensity: 1.7, roughness: 0.4 });
-  const amberGlow = mat({ color: 0x180d04, emissive: 0xffb45c, emissiveIntensity: 1.5, roughness: 0.4 });
+  const shell = basic(0x060c13); // deepest recess
+  const face = basic(0x0c1621); // console bodies
+  const panel = basic(0x172a3c); // console top caps
+  const rim = basic(0x2b4862); // MFD bezels
+  const bow = basic(0x1c3347); // canopy frame
+  const cyan = basic(0x47dcff);
+  const amber = basic(0xffb45c);
+  const green = basic(0x5ef2a0);
+  const glassMat = basic(0x56e7ff, {
+    transparent: true,
+    opacity: 0.024,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
 
   const add = (
     geo: THREE.BufferGeometry,
@@ -760,6 +778,7 @@ export function buildCockpit(): CockpitVisual {
     ry = 0,
     rz = 0,
   ): THREE.Mesh => {
+    geos.push(geo);
     const mesh = new THREE.Mesh(geo, material);
     mesh.position.set(x, y, z);
     mesh.rotation.set(rx, ry, rz);
@@ -768,109 +787,66 @@ export function buildCockpit(): CockpitVisual {
   };
   const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 
-  // Eye point: seat reference for the camera.
+  // Eye point: pilot helmet reference for the cockpit camera.
   const eye = new THREE.Vector3(0, 0.78, -3.0);
+  // Front plane of the instrument panel (toward the pilot).
+  const ZF = -4.16;
 
-  // Glare shield + instrument coaming.
-  add(box(1.62, 0.1, 0.78), shell, 0, 0.58, -4.02, -0.16);
-  add(box(1.5, 0.34, 0.2), shell, 0, 0.38, -4.34, -0.3);
-  // front console face below the instrument panel
-  add(box(1.4, 0.62, 0.14), shell, 0, -0.05, -4.34, -0.42);
-  add(box(1.3, 0.06, 0.7), trim, 0, -0.44, -3.86);
+  /* ---- side consoles (carry the MFDs) + lower centre console ---- */
+  for (const s of [-1, 1]) {
+    add(box(1.34, 1.25, 0.16), face, s * 1.27, -0.265, ZF - 0.08);
+    add(box(1.34, 0.04, 0.14), panel, s * 1.27, 0.375, ZF - 0.045);
+    // brow lights on the front face of each cap
+    add(box(0.46, 0.014, 0.012), cyan, s * 0.86, 0.375, ZF + 0.031);
+    add(box(0.1, 0.014, 0.012), amber, s * 1.3, 0.375, ZF + 0.031);
+  }
+  add(box(1.28, 1.15, 0.16), face, 0, -0.345, ZF - 0.08);
+  add(box(1.28, 0.04, 0.14), panel, 0, 0.245, ZF - 0.045);
+  add(box(0.5, 0.015, 0.012), cyan, 0, 0.245, ZF + 0.031);
+  add(box(0.06, 0.015, 0.012), amber, -0.34, 0.245, ZF + 0.031);
+  add(box(0.06, 0.015, 0.012), amber, 0.34, 0.245, ZF + 0.031);
 
-  // Three MFD screens on the panel.
-  const screenDefs: [number, number, number, number, "radar" | "systems" | "weapons"][] = [
-    [-0.47, 0.47, -4.18, 0.16, "systems"],
-    [0, 0.47, -4.14, 0.06, "radar"],
-    [0.47, 0.47, -4.18, -0.16, "weapons"],
+  /* ---- flanking multi-function displays (the HUD owns the centre) ---- */
+  const mfdDefs: [number, "systems" | "weapons", THREE.Material][] = [
+    [-0.955, "systems", cyan],
+    [0.955, "weapons", amber],
   ];
-  for (const [x, y, z, ry, variant] of screenDefs) {
+  for (const [x, variant, accent] of mfdDefs) {
+    // outer bezel, recessed inner bezel, then the self-lit screen
+    add(box(0.66, 0.52, 0.06), rim, x, 0.13, ZF - 0.03);
+    add(box(0.6, 0.46, 0.02), shell, x, 0.13, ZF + 0.006);
     const tex = mfdTexture(variant);
-    disposables.push(tex);
-    const mfdMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-    disposables.push(mfdMat);
-    add(new THREE.PlaneGeometry(0.42, 0.3), mfdMat, x, y, z, -0.42, ry, 0);
-    add(box(0.47, 0.35, 0.03), trim, x, y, z + 0.02, -0.42, ry, 0);
-  }
-  // Button rows under the MFDs.
-  for (let i = 0; i < 9; i++) {
-    add(box(0.035, 0.03, 0.02), i % 4 === 0 ? amberGlow : cyanGlow, -0.56 + i * 0.14, 0.27, -4.5, -0.42);
-  }
-
-  // Side consoles and sills.
-  for (const s of [-1, 1]) {
-    add(box(0.34, 0.28, 2.6), trim, s * 0.86, 0.18, -2.72, 0, s * -0.05);
-    add(box(0.3, 0.16, 2.2), shell, s * 0.9, 0.34, -2.6, 0, s * -0.05);
-    const strip = add(box(0.03, 0.02, 1.5), cyanGlow, s * 0.86, 0.36, -2.5, 0, s * -0.05);
-    strip.userData.side = s;
-    // switches
+    texs.push(tex);
+    const mfdMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+    mats.push(mfdMat);
+    add(new THREE.PlaneGeometry(0.52, 0.364), mfdMat, x, 0.16, ZF + 0.02);
+    // accent bar + bezel push-buttons under the screen
+    add(box(0.44, 0.012, 0.012), accent, x, -0.036, ZF + 0.02);
+    const leds: THREE.Material[] =
+      variant === "systems" ? [cyan, cyan, amber, cyan, green] : [amber, amber, cyan, green, amber];
     for (let i = 0; i < 5; i++) {
-      add(box(0.05, 0.05, 0.09), i === 2 ? amberGlow : trim, s * 0.9, 0.44, -1.9 - i * 0.36, 0, s * -0.05);
+      add(box(0.044, 0.012, 0.012), leds[i], x - 0.16 + i * 0.08, -0.06, ZF + 0.02);
     }
-    // canopy side rails
-    add(box(0.06, 0.07, 3.2), shell, s * 0.7, 1.02, -2.8, 0.1, s * 0.24);
   }
 
-  // Canopy front bow and centre spine.
-  add(new THREE.TorusGeometry(0.74, 0.036, 6, 20, Math.PI), shell, 0, 0.62, -4.42, -0.28);
-  add(box(0.08, 0.07, 3.1), shell, 0, 1.22, -2.9);
-  add(box(0.6, 0.05, 0.1), trim, 0, 1.18, -4.05, 0.05);
-
-  // Canopy glass tint seen from the inside.
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x2a6a8c,
-    roughness: 0.06,
-    metalness: 0.9,
-    transparent: true,
-    opacity: 0.075,
-    side: THREE.BackSide,
-    depthWrite: false,
-  });
-  disposables.push(glassMat);
-  const canopy = add(new THREE.SphereGeometry(1.12, 18, 12), glassMat, 0, 0.66, -3.15);
-  canopy.scale.set(0.96, 0.82, 2.0);
-  // canopy bow struts on the glass
+  /* ---- canopy frame: bow arch, overhead spine, side rails ---- */
+  add(new THREE.TorusGeometry(1.0, 0.014, 6, 48, Math.PI), bow, 0, 0.56, -4.75);
+  add(box(0.024, 0.028, 0.74), bow, 0, 1.558, -4.4);
   for (const s of [-1, 1]) {
-    add(box(0.035, 0.035, 1.5), shell, s * 0.78, 0.72, -3.4, -0.2, s * 0.3);
+    add(box(0.03, 0.032, 1.6), bow, s * 1.0, 0.6, -4.0, -0.05);
   }
 
-  // Centre stick and throttle.
-  const stick = add(new THREE.CylinderGeometry(0.028, 0.04, 0.52, 8), soft, 0, -0.08, -3.42, 0.22);
-  stick.geometry.translate(0, 0.26, 0);
-  add(new THREE.BoxGeometry(0.12, 0.16, 0.1), trim, 0, 0.18, -3.5, 0.22);
-  add(new THREE.BoxGeometry(0.1, 0.06, 0.03), cyanGlow, 0, 0.22, -3.445, 0.22);
-  // Throttle quadrant on the left sill.
-  add(box(0.16, 0.1, 0.5), shell, -0.66, 0.3, -3.3);
-  add(box(0.07, 0.24, 0.09), trim, -0.66, 0.46, -3.45, -0.3);
-  add(box(0.08, 0.06, 0.12), amberGlow, -0.66, 0.58, -3.5, -0.3);
-
-  // Rudder pedals deep in the footwell.
-  for (const s of [-1, 1]) {
-    add(box(0.2, 0.06, 0.34), trim, s * 0.24, -0.52, -4.18, 0.3);
-  }
-  // Floor.
-  add(box(1.5, 0.06, 2.6), soft, 0, -0.58, -3.1);
-
-  // Subtle HUD combiner glass in front of the pilot.
-  const hudGlass = new THREE.MeshPhysicalMaterial({
-    color: 0x8ff2ff,
-    transparent: true,
-    opacity: 0.045,
-    roughness: 0.04,
-    metalness: 0.1,
-    transmission: 0,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-  disposables.push(hudGlass);
-  const combiner = add(new THREE.PlaneGeometry(0.92, 0.62), hudGlass, 0, 0.86, -4.5, -0.3);
-  combiner.renderOrder = 5;
+  /* ---- faint HUD combiner pane ---- */
+  const combiner = add(new THREE.PlaneGeometry(1.05, 0.66), glassMat, 0, 1.02, -4.62, -0.25);
+  combiner.renderOrder = 2;
 
   return {
     group,
     eye,
     dispose(): void {
-      for (const d of disposables) d.dispose();
+      for (const g of geos) g.dispose();
+      for (const m of mats) m.dispose();
+      for (const t of texs) t.dispose();
     },
   };
 }

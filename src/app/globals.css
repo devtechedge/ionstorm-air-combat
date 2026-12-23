@@ -1464,11 +1464,13 @@ a {
 .keyhints {
   position: absolute;
   right: calc(18px + var(--safe-r));
-  bottom: calc(10px + var(--safe-b));
+  top: calc(122px + var(--safe-t));
   font-family: var(--font-mono);
   font-size: 9px;
+  line-height: 1.55;
   letter-spacing: 0.14em;
-  color: rgba(180, 210, 235, 0.4);
+  color: rgba(180, 210, 235, 0.42);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   text-transform: uppercase;
   pointer-events: none;
   white-space: nowrap;

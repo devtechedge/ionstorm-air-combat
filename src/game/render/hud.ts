@@ -135,6 +135,63 @@ function label(
   ctx.fillText(text, x, y);
 }
 
+/* ---------- label collision (keeps clustered contacts readable) ---------- */
+
+interface LabelBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+function labelRect(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  align: CanvasTextAlign,
+  weight: number,
+  family: string,
+  pad = 2,
+): LabelBox {
+  font(ctx, size, weight, family);
+  const w = ctx.measureText(text).width;
+  const h = size * 1.15;
+  let x0 = x;
+  if (align === "center") x0 = x - w / 2;
+  else if (align === "right" || align === "end") x0 = x - w;
+  return { x0: x0 - pad, y0: y - h / 2 - pad, x1: x0 + w + pad, y1: y + h / 2 + pad };
+}
+
+function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
+  return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+}
+
+/**
+ * Draws a world-tag label only if it does not collide with one already drawn
+ * this frame; markers always stay visible, so dense formations keep their
+ * diamonds while the text declutters.
+ */
+function placeLabel(
+  ctx: CanvasRenderingContext2D,
+  placed: LabelBox[],
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  align: CanvasTextAlign = "center",
+  weight = 500,
+  family = MONO,
+): boolean {
+  const rect = labelRect(ctx, text, x, y, size, align, weight, family);
+  for (const b of placed) if (boxesOverlap(rect, b)) return false;
+  placed.push(rect);
+  label(ctx, text, x, y, size, color, align, weight, family);
+  return true;
+}
+
 function panel(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -241,11 +298,12 @@ export function drawHud(ctx: CanvasRenderingContext2D, s: HudState): void {
   const cx = w / 2;
   const cy = h / 2;
 
+  const placed: LabelBox[] = [];
   drawPitchLadder(ctx, s, sc, cx, cy);
   drawTapes(ctx, s, sc, cx, cy);
   drawHeading(ctx, s, sc, cx);
-  drawWaypoints(ctx, s, sc, cx, cy);
-  drawTargets(ctx, s, sc, cx, cy);
+  drawWaypoints(ctx, s, sc, cx, cy, placed);
+  drawTargets(ctx, s, sc, cx, cy, placed);
   drawReticle(ctx, s, sc, cx, cy);
   drawRadar(ctx, s, sc, cx, cy);
   drawStatus(ctx, s, sc, cx, cy);
@@ -513,11 +571,21 @@ function drawHeading(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx:
 
 /* ------------------------------ waypoints ------------------------------ */
 
-function drawWaypoints(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx: number, cy: number): void {
-  for (const wp of s.waypoints) {
-    const d = _v2.copy(wp.pos).sub(s.camera.position).length();
+function drawWaypoints(
+  ctx: CanvasRenderingContext2D,
+  s: HudState,
+  sc: number,
+  cx: number,
+  cy: number,
+  placed: LabelBox[],
+): void {
+  const ordered = s.waypoints
+    .map((wp) => ({ wp, d: _v2.copy(wp.pos).sub(s.camera.position).length() }))
+    .sort((a, b) => a.d - b.d);
+  for (const { wp, d } of ordered) {
     const p = project(s.camera, wp.pos, s.width, s.height);
     const inView = p.front && p.x > 30 && p.x < s.width - 30 && p.y > 40 && p.y < s.height - 40;
+    const tag = `${wp.label} ${Math.round(d)}m`;
     if (inView) {
       const r = 9 * sc;
       ctx.save();
@@ -530,7 +598,7 @@ function drawWaypoints(ctx: CanvasRenderingContext2D, s: HudState, sc: number, c
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
-      label(ctx, `${wp.label} ${Math.round(d)}m`, p.x, p.y - r - 9 * sc, 9 * sc, CYAN, "center");
+      placeLabel(ctx, placed, tag, p.x, p.y - r - 9 * sc, 9 * sc, CYAN, "center");
     } else {
       const dir = offscreenDir(s, wp.pos);
       const rx = s.width * 0.42;
@@ -538,7 +606,7 @@ function drawWaypoints(ctx: CanvasRenderingContext2D, s: HudState, sc: number, c
       const ax = cx + dir.x * rx;
       const ay = cy + dir.y * ry;
       drawArrow(ctx, ax, ay, Math.atan2(dir.y, dir.x), 9 * sc, CYAN);
-      label(ctx, `${wp.label} ${Math.round(d)}m`, ax - dir.x * 22 * sc, ay - dir.y * 20 * sc - 8 * sc, 8.5 * sc, CYAN, "center");
+      placeLabel(ctx, placed, tag, ax - dir.x * 22 * sc, ay - dir.y * 20 * sc - 8 * sc, 8.5 * sc, CYAN, "center");
     }
   }
 }
@@ -560,7 +628,14 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
 
 /* ------------------------------- targets ------------------------------- */
 
-function drawTargets(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx: number, cy: number): void {
+function drawTargets(
+  ctx: CanvasRenderingContext2D,
+  s: HudState,
+  sc: number,
+  cx: number,
+  cy: number,
+  placed: LabelBox[],
+): void {
   const selected = s.targets.find((t) => t.selected);
   for (const t of s.targets) {
     if (t.selected) continue;
@@ -587,7 +662,7 @@ function drawTargets(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx:
       bar(ctx, p.x - bw / 2, p.y + r + 5 * sc, bw, 2.4 * sc, t.hp, t.hp < 0.3 ? RED : AMBER, "rgba(255,255,255,0.12)");
     }
     const tag = t.isObjective ? `${t.name.toUpperCase()} ${Math.round(dist)}m` : `${Math.round(dist)}m`;
-    label(ctx, tag, p.x, p.y + r + 14 * sc, 8.5 * sc, col, "center");
+    placeLabel(ctx, placed, tag, p.x, p.y + r + 14 * sc, 8.5 * sc, col, "center");
   }
 
   if (!selected) return;
@@ -783,7 +858,7 @@ function drawReticle(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx:
 function drawRadar(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx: number, cy: number): void {
   const R = clamp(s.height * 0.085, 34, 58);
   const rx = cx;
-  const ry = s.height - R - 16;
+  const ry = s.height - R - 24;
   const range = 3600;
   const hdg = s.heading * DEG;
   const cosH = Math.cos(hdg);
@@ -886,7 +961,7 @@ function drawRadar(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx: n
 
 function drawStatus(ctx: CanvasRenderingContext2D, s: HudState, sc: number, cx: number, cy: number): void {
   const R = clamp(s.height * 0.085, 34, 58);
-  const ry = s.height - R - 16;
+  const ry = s.height - R - 24;
   const sideGap = R + 26 * sc;
   const barW = 108 * sc;
 

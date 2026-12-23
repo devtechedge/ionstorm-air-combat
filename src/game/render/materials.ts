@@ -113,89 +113,213 @@ export function panelTexture(base: string, line: string, accent = "#56e7ff", see
 
 /** Emissive cockpit MFD screen: radar sweep, bars and text-like glyph blocks. */
 export function mfdTexture(variant: "radar" | "systems" | "weapons"): THREE.CanvasTexture {
-  const w = 256;
-  const h = 192;
+  const w = 320;
+  const h = 224;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#04121c";
+
+  const CY = "#7ee9ff";
+  const DIMC = "rgba(126,233,255,0.58)";
+  const AMB = "#ffb45c";
+  const GRN = "#5ef2a0";
+  const VIO = "#c39bff";
+  const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+  // phosphor background with a soft centre glow
+  const bg = g.createRadialGradient(w / 2, h / 2, 18, w / 2, h / 2, w * 0.72);
+  bg.addColorStop(0, "#092434");
+  bg.addColorStop(1, "#030a12");
+  g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  // scanlines
+  // CRT scanlines
   g.fillStyle = "rgba(86,231,255,0.05)";
   for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
 
-  g.strokeStyle = "rgba(86,231,255,0.35)";
-  g.fillStyle = "rgba(86,231,255,0.85)";
-  g.lineWidth = 1.5;
-  g.font = "10px monospace";
+  // header bar
+  g.fillStyle = "rgba(86,231,255,0.17)";
+  g.fillRect(5, 5, w - 10, 24);
+  g.textBaseline = "middle";
+  g.font = `700 13px ${MONO}`;
+  g.fillStyle = CY;
+  const title = variant === "radar" ? "RDR // 40KM" : variant === "systems" ? "SYS // VX-9" : "WPN // VX-9";
+  g.fillText(title, 13, 18);
+  g.fillStyle = GRN;
+  g.textAlign = "right";
+  g.fillText("LIVE ●", w - 12, 18);
+  g.textAlign = "left";
 
   if (variant === "radar") {
-    g.beginPath();
-    for (let r = 24; r < 92; r += 22) {
-      g.moveTo(128 + r, 104);
-      g.arc(128, 104, r, 0, Math.PI * 2);
+    const cxr = w / 2;
+    const cyr = 128;
+    const maxR = 80;
+    g.strokeStyle = "rgba(86,231,255,0.3)";
+    g.lineWidth = 1;
+    for (let r = 27; r <= maxR; r += 27) {
+      g.beginPath();
+      g.arc(cxr, cyr, r, 0, Math.PI * 2);
+      g.stroke();
     }
-    g.stroke();
     g.beginPath();
-    g.moveTo(36, 104);
-    g.lineTo(220, 104);
-    g.moveTo(128, 12);
-    g.lineTo(128, 186);
+    g.moveTo(cxr - maxR, cyr);
+    g.lineTo(cxr + maxR, cyr);
+    g.moveTo(cxr, cyr - maxR);
+    g.lineTo(cxr, cyr + maxR);
     g.stroke();
-    const sweep = g.createLinearGradient(128, 104, 200, 40);
-    sweep.addColorStop(0, "rgba(86,231,255,0.55)");
+    // sweep wedge
+    g.save();
+    g.beginPath();
+    g.arc(cxr, cyr, maxR, -Math.PI * 0.8, -Math.PI * 0.22);
+    g.lineTo(cxr, cyr);
+    g.closePath();
+    const sweep = g.createRadialGradient(cxr, cyr, 4, cxr, cyr, maxR);
+    sweep.addColorStop(0, "rgba(86,231,255,0.58)");
     sweep.addColorStop(1, "rgba(86,231,255,0)");
     g.fillStyle = sweep;
+    g.fill();
+    g.strokeStyle = "rgba(126,233,255,0.9)";
     g.beginPath();
-    g.moveTo(128, 104);
-    g.arc(128, 104, 92, -1.1, -0.2);
+    g.moveTo(cxr, cyr);
+    g.lineTo(cxr + Math.cos(-Math.PI * 0.22) * maxR, cyr + Math.sin(-Math.PI * 0.22) * maxR);
+    g.stroke();
+    g.restore();
+    // contacts
+    g.fillStyle = AMB;
+    g.fillRect(cxr + 32, cyr - 32, 6, 6);
+    g.fillRect(cxr - 50, cyr + 14, 6, 6);
+    g.fillRect(cxr + 12, cyr + 46, 6, 6);
+    g.fillRect(cxr - 34, cyr - 52, 6, 6);
+    g.fillStyle = GRN;
+    g.fillRect(cxr - 20, cyr + 28, 6, 6);
+    // ownship chevron
+    g.fillStyle = CY;
+    g.beginPath();
+    g.moveTo(cxr, cyr - 8);
+    g.lineTo(cxr + 6, cyr + 6);
+    g.lineTo(cxr, cyr + 3);
+    g.lineTo(cxr - 6, cyr + 6);
     g.closePath();
     g.fill();
-    g.fillStyle = "#ffb45c";
-    g.fillRect(160, 76, 4, 4);
-    g.fillRect(98, 124, 4, 4);
-    g.fillText("SCAN 40KM", 8, 16);
+    g.font = `700 11px ${MONO}`;
+    g.fillStyle = DIMC;
+    g.fillText("N", cxr - 4, 46);
   } else if (variant === "systems") {
-    g.fillText("SHIELD 84%", 12, 22);
-    g.fillRect(12, 30, 160, 8);
-    g.fillRect(12, 30, 134, 8);
-    g.fillText("ENGINE NOMINAL", 12, 62);
-    g.fillText("HYD 1.2K", 12, 84);
-    for (let i = 0; i < 6; i++) {
-      g.fillStyle = i < 4 ? "rgba(86,231,255,0.8)" : "rgba(86,231,255,0.2)";
-      g.fillRect(12 + i * 22, 104, 14, 30);
+    // shield row
+    g.font = `700 13px ${MONO}`;
+    g.fillStyle = DIMC;
+    g.fillText("SHIELD", 14, 50);
+    g.fillStyle = CY;
+    g.textAlign = "right";
+    g.fillText("84%", w - 14, 50);
+    g.textAlign = "left";
+    for (let i = 0; i < 11; i++) {
+      g.fillStyle = i < 9 ? CY : "rgba(126,233,255,0.2)";
+      g.fillRect(14 + i * 27, 62, 21, 7);
     }
-    g.fillStyle = "rgba(94,242,160,0.9)";
-    g.fillRect(12, 152, 92, 6);
-    g.fillStyle = "rgba(86,231,255,0.85)";
-    g.fillText("VX-9 // LINK OK", 12, 180);
+    // engine row
+    g.fillStyle = DIMC;
+    g.fillText("ENGINE", 14, 92);
+    g.fillStyle = GRN;
+    g.textAlign = "right";
+    g.fillText("NOMINAL", w - 14, 92);
+    g.textAlign = "left";
+    // bar graph
+    const bars = [34, 52, 44, 62, 56, 70, 48, 58, 40, 50];
+    for (let i = 0; i < bars.length; i++) {
+      const bh = bars[i];
+      g.fillStyle = i === 5 ? AMB : "rgba(94,242,160,0.78)";
+      g.fillRect(14 + i * 29.5, 166 - bh, 20, bh);
+      g.fillStyle = "rgba(94,242,160,0.16)";
+      g.fillRect(14 + i * 29.5, 167, 20, 2);
+    }
+    // footer
+    g.fillStyle = "rgba(86,231,255,0.1)";
+    g.fillRect(5, 180, w - 10, 1);
+    g.font = `700 12px ${MONO}`;
+    g.fillStyle = CY;
+    g.fillText("VX-9 // LINK OK", 14, 200);
+    g.fillStyle = GRN;
+    g.textAlign = "right";
+    g.fillText("HYD 1.2K", w - 14, 200);
+    g.textAlign = "left";
   } else {
-    g.fillText("CANNON  1200", 12, 22);
-    g.fillText("MISSILE 04", 12, 44);
-    g.fillText("ION  READY", 12, 66);
-    g.fillStyle = "rgba(255,180,92,0.9)";
-    g.fillRect(12, 80, 210, 3);
-    g.fillStyle = "rgba(86,231,255,0.85)";
-    g.fillText("TGT LOCK", 12, 104);
-    g.strokeStyle = "rgba(255,180,92,0.9)";
-    g.strokeRect(150, 96, 76, 48);
+    const row = (y: number, name: string, value: string, color: string) => {
+      g.font = `700 13px ${MONO}`;
+      g.fillStyle = DIMC;
+      g.fillText(name, 14, y);
+      g.fillStyle = color;
+      g.textAlign = "right";
+      g.fillText(value, 196, y);
+      g.textAlign = "left";
+      g.fillStyle = "rgba(86,231,255,0.09)";
+      g.fillRect(14, y + 11, 184, 1);
+    };
+    row(48, "CANNON", "1200", CY);
+    row(74, "MISSILE", "04", AMB);
+    row(100, "ION", "READY", VIO);
+    // loadout pips (missiles) and flares
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = AMB;
+      g.fillRect(208 + i * 14, 62, 8, 13);
+    }
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = GRN;
+      g.beginPath();
+      g.arc(212 + i * 14, 90, 3.4, 0, Math.PI * 2);
+      g.fill();
+    }
+    // lock reticle panel
+    g.strokeStyle = "rgba(255,180,92,0.85)";
+    g.lineWidth = 2;
+    const bx = 212;
+    const by = 104;
+    const bw = 92;
+    const bh = 78;
+    const k = 14;
+    const corner = (x: number, y: number, dx: number, dy: number) => {
+      g.beginPath();
+      g.moveTo(x + dx * k, y);
+      g.lineTo(x, y);
+      g.lineTo(x, y + dy * k);
+      g.stroke();
+    };
+    corner(bx, by, 1, 1);
+    corner(bx + bw, by, -1, 1);
+    corner(bx, by + bh, 1, -1);
+    corner(bx + bw, by + bh, -1, -1);
     g.beginPath();
-    g.moveTo(188, 96);
-    g.lineTo(188, 144);
-    g.moveTo(150, 120);
-    g.lineTo(226, 120);
+    g.arc(bx + bw / 2, by + bh / 2, 15, 0, Math.PI * 2);
     g.stroke();
-    g.fillText("HOSTILE x3", 12, 172);
+    g.beginPath();
+    g.moveTo(bx + bw / 2 - 24, by + bh / 2);
+    g.lineTo(bx + bw / 2 + 24, by + bh / 2);
+    g.moveTo(bx + bw / 2, by + bh / 2 - 24);
+    g.lineTo(bx + bw / 2, by + bh / 2 + 24);
+    g.stroke();
+    g.font = `700 11px ${MONO}`;
+    g.fillStyle = AMB;
+    g.textAlign = "center";
+    g.fillText("TGT LOCK", bx + bw / 2, by + bh + 12);
+    g.textAlign = "left";
+    g.font = `700 12px ${MONO}`;
+    g.fillStyle = DIMC;
+    g.fillText("HOSTILE x3", 14, 200);
+    g.fillStyle = GRN;
+    g.textAlign = "right";
+    g.fillText("RNG 2.4KM", 196, 200);
+    g.textAlign = "left";
   }
 
-  g.strokeStyle = "rgba(86,231,255,0.6)";
+  // hairline frame
+  g.strokeStyle = "rgba(126,233,255,0.55)";
   g.lineWidth = 2;
   g.strokeRect(3, 3, w - 6, h - 6);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   return tex;
 }
 

@@ -410,8 +410,11 @@ export class Game {
     if (hud.width !== hw) hud.width = hw;
     if (hud.height !== hh) hud.height = hh;
 
-    this.camera.aspect = w / Math.max(1, h);
+    const aspect = w / Math.max(1, h);
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+    // Keep the cockpit MFDs in the lower corners across aspect ratios.
+    this.cockpit.group.scale.x = clamp(aspect / 1.6, 0.78, 1.35);
   }
 
   /* ------------------------------ structures ------------------------------ */
