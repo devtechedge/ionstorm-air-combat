@@ -443,6 +443,12 @@ export class Simulation {
     return this.player.forward;
   }
 
+  /** Live assist toggle from the pause menu. */
+  setAssist(enabled: boolean): void {
+    this.config.assist = enabled;
+    this.assistLevel = enabled ? this.difficultyDef.assists : 0;
+  }
+
   /** Current primary objective for the HUD. */
   primaryObjective(): { text: string; detail: string } {
     const o =
