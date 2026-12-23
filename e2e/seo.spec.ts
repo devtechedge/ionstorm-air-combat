@@ -62,5 +62,8 @@ test.describe("metadata routes", () => {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["permissions-policy"]).toContain("camera=()");
     expect(headers["x-powered-by"]).toBeUndefined();
+
+    const html = await home.text();
+    expect(html).toMatch(/<link rel="canonical" href="https?:\/\/[^"]+\/?"/);
   });
 });

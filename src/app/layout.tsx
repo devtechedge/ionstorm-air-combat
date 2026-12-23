@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "IONSTORM: SKYFRONT — VX-9 Wraith air combat",
+    default: "IONSTORM: SKYFRONT - VX-9 Wraith air combat",
     template: "%s · IONSTORM: SKYFRONT",
   },
   description: DESCRIPTION,
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "IONSTORM: SKYFRONT",
-    title: "IONSTORM: SKYFRONT — VX-9 Wraith air combat",
+    title: "IONSTORM: SKYFRONT - VX-9 Wraith air combat",
     description: DESCRIPTION,
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "IONSTORM: SKYFRONT" }],
   },
@@ -44,6 +44,7 @@ export const metadata: Metadata = {
     images: ["/og.png"],
   },
   robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
