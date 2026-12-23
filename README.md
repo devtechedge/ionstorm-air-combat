@@ -4,7 +4,7 @@
 
 A mobile-first, first-person 3D fighter-jet combat game that runs entirely in the browser. Strap into the **VX-9 Wraith** and hold the Veyra Expanse against swarm flights, shielded gunships, cloaking interceptors and the **SOVEREIGN** dreadnought across four hand-built operations.
 
-Every mesh, texture, sound and icon is generated at runtime or build time by code in this repository — no external models, sprite sheets, audio files, fonts or CDN calls.
+Every mesh, texture, sound and icon is generated at runtime or build time by code in this repository - no external models, sprite sheets, audio files, fonts or CDN calls.
 
 [![Live](https://img.shields.io/badge/live-ionstorm--air--combat.vercel.app-56e7ff)](https://ionstorm-air-combat.vercel.app)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.5-000)](https://nextjs.org)
@@ -36,16 +36,16 @@ Every mesh, texture, sound and icon is generated at runtime or build time by cod
 
 ## What is in the cockpit
 
-- **Procedural 3D cockpit and world** — self-lit multi-function displays (radar, systems, weapons), canopy frame, a volumetric-feeling cloud deck, storm lightning, ringed gas giant, orbital installations and weather-reactive skies driven by Three.js and custom canvas textures.
-- **Deterministic flight model** — fixed 120 Hz step, lift from dynamic pressure, banked-lift turning, fly-by-wire trim toward 1 g, G limits, VNE drag ramp, stall and post-stall nose drop. Positive pitch is nose-up, positive bank rolls right, positive yaw points left.
-- **Combat systems** — pooled cannon rounds with swept hit tests and heat/overheat, lock-on missiles with four racks, an Ion Lance that strips shields at 2.6× damage, countermeasure flares that spoof missiles, a 2.2 s Aegis shield burst that absorbs 82% of incoming fire, and afterburner heat lockout.
-- **Six enemy archetypes and a boss** — Wisp Scout, Rake Interceptor, Lance Battery, Bulwark Fighter, Phantom Cipher (cloaks), Aegis Guardian and the multi-phase SOVEREIGN dreadnought with destructible pods, telegraphs and radial fire.
-- **Four complete operations** — *Redline* (training sortie), *Cloudbreak* (defend the Aerie transit platform), *Ion Divide* (disable storm harvesters and shield Kestrel 2) and *Black Zenith* (eclipse-front assault on SOVEREIGN).
-- **Progression that matters** — three difficulties with real stat multipliers, medals, XP ranks, credits, a four-step unlock table, three missile racks and four airframe upgrades. Profile schema is versioned and migrates older saves safely.
-- **Four camera modes** — cockpit, chase, wing and tactical.
-- **Procedural audio** — Web Audio synthesis for turbine hum, afterburner, wind, cannon, lock tone, ion whine, explosions, radio blips and an adaptive score.
-- **Mobile-native controls** — handedness mirroring, adjustable deadzone, stick sensitivity and button scale; HUD badges poll the live runtime for missile counts, flare counts, ion charge and cooldowns.
-- **HUD** — canvas overlay with pitch ladder, boresight, gun solution, target brackets with collision-avoiding labels, off-screen arrows, radar, objective tracker, kill feed, damage direction and boss health.
+- **Procedural 3D cockpit and world** - self-lit multi-function displays (radar, systems, weapons), canopy frame, a volumetric-feeling cloud deck, storm lightning, ringed gas giant, orbital installations and weather-reactive skies driven by Three.js and custom canvas textures.
+- **Deterministic flight model** - fixed 120 Hz step, lift from dynamic pressure, banked-lift turning, fly-by-wire trim toward 1 g, G limits, VNE drag ramp, stall and post-stall nose drop. Positive pitch is nose-up, positive bank rolls right, positive yaw points left.
+- **Combat systems** - pooled cannon rounds with swept hit tests and heat/overheat, lock-on missiles with four racks, an Ion Lance that strips shields at 2.6× damage, countermeasure flares that spoof missiles, a 2.2 s Aegis shield burst that absorbs 82% of incoming fire, and afterburner heat lockout.
+- **Six enemy archetypes and a boss** - Wisp Scout, Rake Interceptor, Lance Battery, Bulwark Fighter, Phantom Cipher (cloaks), Aegis Guardian and the multi-phase SOVEREIGN dreadnought with destructible pods, telegraphs and radial fire.
+- **Four complete operations** - *Redline* (training sortie), *Cloudbreak* (defend the Aerie transit platform), *Ion Divide* (disable storm harvesters and shield Kestrel 2) and *Black Zenith* (eclipse-front assault on SOVEREIGN).
+- **Progression that matters** - three difficulties with real stat multipliers, medals, XP ranks, credits, a four-step unlock table, three missile racks and four airframe upgrades. Profile schema is versioned and migrates older saves safely.
+- **Four camera modes** - cockpit, chase, wing and tactical.
+- **Procedural audio** - Web Audio synthesis for turbine hum, afterburner, wind, cannon, lock tone, ion whine, explosions, radio blips and an adaptive score.
+- **Mobile-native controls** - handedness mirroring, adjustable deadzone, stick sensitivity and button scale; HUD badges poll the live runtime for missile counts, flare counts, ion charge and cooldowns.
+- **HUD** - canvas overlay with pitch ladder, boresight, gun solution, target brackets with collision-avoiding labels, off-screen arrows, radar, objective tracker, kill feed, damage direction and boss health.
 
 ## Controls
 
@@ -70,8 +70,8 @@ Gamepads are supported through the Gamepad API (sticks, triggers and face button
 
 ### Touch (landscape)
 
-- **Left thumb zone** — flight stick, with the throttle lever just above it.
-- **Right cluster** — `TGT`, `MSL` (hold to lock), `ION` (hold to charge), `FLR`, `AB`, `AEGIS`, `CANNON` (hold to fire).
+- **Left thumb zone** - flight stick, with the throttle lever just above it.
+- **Right cluster** - `TGT`, `MSL` (hold to lock), `ION` (hold to charge), `FLR`, `AB`, `AEGIS`, `CANNON` (hold to fire).
 - **Left-handed layout** mirrors stick and throttle to the right and the action cluster to the left; button scale, deadzone and sensitivity live in Settings.
 
 ## Campaign and unlocks

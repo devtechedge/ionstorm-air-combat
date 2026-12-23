@@ -24,8 +24,8 @@ vercel --prod
 
 `next.config.ts` sets:
 
-- `/sw.js` — `Cache-Control: max-age=0, must-revalidate` and `Service-Worker-Allowed: /`, so a new worker takes over as soon as the page reloads.
-- `/manifest.webmanifest` — `Cache-Control: public, max-age=3600`.
+- `/sw.js` - `Cache-Control: max-age=0, must-revalidate` and `Service-Worker-Allowed: /`, so a new worker takes over as soon as the page reloads.
+- `/manifest.webmanifest` - `Cache-Control: public, max-age=3600`.
 - Security headers on every route: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` (camera, microphone and geolocation disabled).
 
 Hashed `/_next/static/*` files are immutable and cached for a year by Next.js. The service worker caches them cache-first and bumps its cache name when the shell changes.

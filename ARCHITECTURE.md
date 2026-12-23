@@ -93,7 +93,7 @@ Each step:
 
 ### Audio (`audio/audio.ts`)
 
-All sound is synthesised with Web Audio: persistent turbine oscillators, afterburner and wind noise loops, lock and ion-charge tones, one-shot sweeps and noise bursts for weapons, explosions and radio chatter, plus an ambient pad retuned per weather. Every audio call is optional and guarded — the simulation never depends on sound, and contexts closed during abort/restart cannot surface unhandled rejections.
+All sound is synthesised with Web Audio: persistent turbine oscillators, afterburner and wind noise loops, lock and ion-charge tones, one-shot sweeps and noise bursts for weapons, explosions and radio chatter, plus an ambient pad retuned per weather. Every audio call is optional and guarded - the simulation never depends on sound, and contexts closed during abort/restart cannot surface unhandled rejections.
 
 ## UI shell
 

@@ -42,13 +42,13 @@ The unit tests import the simulation modules directly; none of them need a DOM o
 
 What the specs cover:
 
-- **`shell.spec.ts`** — title copy and primary actions, settings overlay, campaign gating and briefing difficulty, settings persistence across reload and two-step reset, hangar lock states and rack persistence.
-- **`sortie.spec.ts`** — WebGL2 cockpit boot, canvas backing stores, key hints placement, camera cycling, pause hotkey, in-flight settings, abort, and restart with a fresh runtime. Page errors must stay empty, including after `AudioContext` shutdown.
-- **`pwa.spec.ts`** — service worker registration, asset cache warming on a second visit, and an offline reload served from cache.
-- **`seo.spec.ts`** — `robots.txt`, `sitemap.xml`, the install manifest and its PNG icons, the social card, the branded 404 page, and the service worker and security response headers.
-- **`touch-landscape.spec.ts`** — compact landscape title, full-bleed canvases at 1× scene / 2× HUD, stick/throttle/pad geometry, 44 px touch targets, pointer-driven stick and throttle, hold buttons and flare counter.
-- **`touch-hud.spec.ts`** — pause overlay, left-handed mirroring, button scale persistence, abort, and compact 667×375 campaign and brief overflow checks.
-- **`touch-portrait.spec.ts`** — portrait title fit, rotate guard replacing pause, orientation unlock to landscape, and re-lock when rotated back.
+- **`shell.spec.ts`** - title copy and primary actions, settings overlay, campaign gating and briefing difficulty, settings persistence across reload and two-step reset, hangar lock states and rack persistence.
+- **`sortie.spec.ts`** - WebGL2 cockpit boot, canvas backing stores, key hints placement, camera cycling, pause hotkey, in-flight settings, abort, and restart with a fresh runtime. Page errors must stay empty, including after `AudioContext` shutdown.
+- **`pwa.spec.ts`** - service worker registration, asset cache warming on a second visit, and an offline reload served from cache.
+- **`seo.spec.ts`** - `robots.txt`, `sitemap.xml`, the install manifest and its PNG icons, the social card, the branded 404 page, and the service worker and security response headers.
+- **`touch-landscape.spec.ts`** - compact landscape title, full-bleed canvases at 1× scene / 2× HUD, stick/throttle/pad geometry, 44 px touch targets, pointer-driven stick and throttle, hold buttons and flare counter.
+- **`touch-hud.spec.ts`** - pause overlay, left-handed mirroring, button scale persistence, abort, and compact 667×375 campaign and brief overflow checks.
+- **`touch-portrait.spec.ts`** - portrait title fit, rotate guard replacing pause, orientation unlock to landscape, and re-lock when rotated back.
 
 ### Software WebGL is slow
 
