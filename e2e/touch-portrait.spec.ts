@@ -51,6 +51,14 @@ test.describe("touch portrait", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "p", code: "KeyP", bubbles: true }));
       window.dispatchEvent(new KeyboardEvent("keyup", { key: "p", code: "KeyP", bubbles: true }));
     });
+    // Let the render loop sample the key press before the orientation changes,
+    // so the edge is rejected by the portrait lock rather than replayed later.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
     await expect(page.getByTestId("pause-overlay")).toHaveCount(0);
 
     // Turn the phone sideways: prompt clears and touch flight controls appear.
