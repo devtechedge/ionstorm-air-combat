@@ -118,6 +118,11 @@ export interface LaunchMissile {
 const PROJECTILE_POOL = 320;
 const MISSILE_POOL = 48;
 
+/** Player and allied craft share a coalition and can never hurt each other. */
+export function teamsFriendly(a: Team, b: Team): boolean {
+  return a === b || (a !== "hostile" && b !== "hostile");
+}
+
 function makeProjectile(): Projectile {
   return {
     active: false,
@@ -309,7 +314,7 @@ export class CombatSystem {
       let hitSomething = false;
       for (let t = 0; t < targets.length; t++) {
         const target = targets[t];
-        if (!target.alive || target.team === p.team || target.id === p.ownerId) continue;
+        if (!target.alive || teamsFriendly(target.team, p.team) || target.id === p.ownerId) continue;
         const dist = segmentPointDistance(
           p.prev.x, p.prev.y, p.prev.z,
           p.pos.x, p.pos.y, p.pos.z,
@@ -350,7 +355,7 @@ export class CombatSystem {
     if (p.splash <= 0) return;
     const dir = (p as Missile).dir ?? (p as Projectile).vel;
     for (const target of targets) {
-      if (!target.alive || target.team === p.team) continue;
+      if (!target.alive || teamsFriendly(target.team, p.team)) continue;
       const d = at.distanceTo(target.pos);
       if (d > p.splashRadius + target.radius) continue;
       const falloff = 1 - clamp((d - target.radius) / p.splashRadius, 0, 0.85);
@@ -511,7 +516,7 @@ export class CombatSystem {
     });
     if (m.splash > 0 && targets) {
       for (const t of targets) {
-        if (!t.alive || t.team === m.team) continue;
+        if (!t.alive || teamsFriendly(t.team, m.team)) continue;
         const d = m.pos.distanceTo(t.pos);
         if (d > m.splashRadius + t.radius) continue;
         const falloff = 1 - clamp((d - t.radius) / m.splashRadius, 0, 0.85);
