@@ -161,8 +161,9 @@ describe("mission director", () => {
       for (const w of m.waves) {
         if (w.trigger.kind === "objective") expect(ids.has(w.trigger.id)).toBe(true);
         if (w.trigger.kind === "kills") {
-          const tagged = m.objectives.some((o) => o.tag === w.trigger.tag);
-          expect(tagged || w.trigger.tag === "boss-pod" || w.trigger.tag === "adds").toBe(true);
+          const tag = w.trigger.tag;
+          const tagged = m.objectives.some((o) => o.tag === tag);
+          expect(tagged || tag === "boss-pod" || tag === "adds").toBe(true);
         }
       }
       for (const o of m.objectives) {

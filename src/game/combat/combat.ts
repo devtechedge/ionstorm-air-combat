@@ -110,7 +110,7 @@ export interface LaunchMissile {
   accel?: number;
   proximity?: number;
   splash?: number;
-  splasRadius?: number;
+  splashRadius?: number;
   life?: number;
   color?: number;
 }

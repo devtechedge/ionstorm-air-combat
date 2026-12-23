@@ -230,7 +230,7 @@ export class MissionDirector {
     this.cb.onFail?.(reason);
   }
 
-  optionalComplete(): boolean {
+  optionalComplete(): number {
     return this.objectives.filter((o) => o.optional && o.done).length;
   }
 }

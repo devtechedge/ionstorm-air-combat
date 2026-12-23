@@ -163,7 +163,7 @@ describe("missiles", () => {
     });
     const dt = 1 / 120;
     for (let i = 0; i < 120 * 8 && hits.length === 0; i++) {
-      t.pos.addScaledVector(t.vel, dt);
+      t.pos.addScaledVector(t.vel!, dt);
       sim.stepMissiles(dt, [t]);
     }
     expect(hits.length).toBe(1);
